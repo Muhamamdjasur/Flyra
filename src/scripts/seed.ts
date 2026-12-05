@@ -10,12 +10,17 @@ import { FlightClass, FlightCollection, FlightStatus } from "../libs/enums/fligh
 const HOUR = 60 * 60 * 1000;
 const DESTINATIONS = path.join(__dirname, "../public/img/destinations");
 
-/** "Tashkent" => "img/destinations/tashkent.svg" (if the picture exists) **/
+/**
+ * "Tashkent" => "img/destinations/tashkent.jpg"
+ * a photo (jpg, jpeg, png, webp) is used first, then the svg drawing
+ */
 const destinationImage = (city: string): string => {
-    const file = `${city.trim().toLowerCase()}.svg`;
-    return fs.existsSync(path.join(DESTINATIONS, file))
-        ? `img/destinations/${file}`
-        : "img/flight.svg";
+    const name = city.trim().toLowerCase();
+    for (const ext of ["jpg", "jpeg", "png", "webp", "svg"]) {
+        const file = `${name}.${ext}`;
+        if (fs.existsSync(path.join(DESTINATIONS, file))) return `img/destinations/${file}`;
+    }
+    return "img/flight.svg";
 };
 const DAY = 24 * HOUR;
 
@@ -63,12 +68,14 @@ async function seed() {
     }
     console.log(added ? `${added} sample flights added.` : "Sample flights are already added, nothing added.");
 
-    // old sample flights get the destination picture too
-    const oldFlights = await FlightModel.find({ flightImages: ["img/flight.svg"] }).exec();
+    // flights with a sample picture get the best destination picture (a new photo too)
+    const oldFlights = await FlightModel.find({
+        $or: [{ flightImages: ["img/flight.svg"] }, { flightImages: { $regex: "^img/destinations/" } }],
+    }).exec();
     let updated = 0;
     for (const flight of oldFlights) {
         const image = destinationImage(flight.flightTo as string);
-        if (image === "img/flight.svg") continue;
+        if (flight.flightImages[0] === image) continue;
         await FlightModel.updateOne({ _id: flight._id }, { flightImages: [image] }).exec();
         updated++;
     }
