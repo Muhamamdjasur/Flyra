@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400">
+  <rect width="600" height="400" fill="#bfe0ff"/>
+  <circle cx="480" cy="90" r="45" fill="#fff3b0"/>
+  <text x="300" y="240" font-size="140" text-anchor="middle" fill="#0b2a4a">&#9992;</text>
+  <text x="300" y="330" font-size="42" font-family="Arial" text-anchor="middle" fill="#0b2a4a">Flyra</text>
+</svg>
