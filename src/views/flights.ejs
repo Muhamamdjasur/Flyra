@@ -1,0 +1,88 @@
+<%- include('includes/header') %>
+
+<main class="page">
+  <div class="card-box">
+    <div class="board-top">
+      <h3>Flights</h3>
+      <button class="btn btn-primary" id="new-flight-btn" type="button">+ New flight</button>
+    </div>
+
+    <form id="new-flight-form" onsubmit="return validateFlightForm()" action="/admin/flight/create" method="POST" enctype="multipart/form-data" style="display: none">
+      <div class="form-grid">
+        <div><label>Airline *</label><input class="form-control" name="flightAirline" placeholder="Korean Air" required /></div>
+        <div><label>Flight number *</label><input class="form-control" name="flightNumber" placeholder="KE941" required /></div>
+        <div><label>From *</label><input class="form-control flight-from" name="flightFrom" placeholder="Seoul" required /></div>
+        <div><label>To *</label><input class="form-control flight-to" name="flightTo" placeholder="Tashkent" required /></div>
+        <div><label>Departure (KST) *</label><input class="form-control departure-at" type="datetime-local" name="departureAt" required /></div>
+        <div><label>Arrival (KST) *</label><input class="form-control arrival-at" type="datetime-local" name="arrivalAt" required /></div>
+        <div>
+          <label>Type *</label>
+          <select class="form-control" name="flightCollection">
+            <option value="INTERNATIONAL">INTERNATIONAL</option>
+            <option value="DOMESTIC">DOMESTIC</option>
+          </select>
+        </div>
+        <div>
+          <label>Class</label>
+          <select class="form-control" name="flightClass">
+            <option value="ECONOMY">ECONOMY</option>
+            <option value="BUSINESS">BUSINESS</option>
+            <option value="FIRST">FIRST</option>
+          </select>
+        </div>
+        <div>
+          <label>Baggage (kg)</label>
+          <select class="form-control" name="flightBaggage">
+            <option value="23">23</option>
+            <option value="0">0</option>
+            <option value="15">15</option>
+            <option value="32">32</option>
+          </select>
+        </div>
+        <div><label>Price ($) *</label><input class="form-control" type="number" min="0" name="flightPrice" required /></div>
+        <div><label>Seats *</label><input class="form-control" type="number" min="0" step="1" name="flightLeftSeats" required /></div>
+        <div><label>Images * (max 5)</label><input class="form-control-file flight-images" type="file" name="flightImages" accept=".jpg,.jpeg,.png" multiple required /></div>
+      </div>
+      <label>Description</label>
+      <textarea class="form-control" name="flightDesc" rows="3"></textarea>
+      <div class="form-actions">
+        <button class="btn btn-success" type="submit">Create</button>
+        <button class="btn btn-light" id="cancel-btn" type="button">Cancel</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card-box table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr><th>T/r</th><th>Flight</th><th>Route</th><th>Departure (KST)</th><th>Class</th><th>Price</th><th>Seats</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% flights.forEach(function (value, key) { %>
+        <tr>
+          <td><%= key + 1 %></td>
+          <td><b><%= value.flightNumber %></b><br /><small><%= value.flightAirline %></small></td>
+          <td><%= value.flightFrom %> &rarr; <%= value.flightTo %></td>
+          <td><%= new Date(value.departureAt).toLocaleString("sv-SE", { timeZone: timeOffset }).slice(0, 16) %></td>
+          <td><%= value.flightClass %></td>
+          <td>$<%= value.flightPrice %></td>
+          <td><%= value.flightLeftSeats %></td>
+          <td>
+            <select class="form-control flight-status" id="<%= value._id %>">
+              <% ["PAUSE", "PROCESS", "DELETE"].forEach(function (status) { %>
+              <option value="<%= status %>" <%= value.flightStatus === status ? "selected" : "" %>><%= status %></option>
+              <% }) %>
+            </select>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!flights.length) { %>
+        <tr><td colspan="8" class="no-data">No flights yet!</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</main>
+<script src="/js/flights.js"></script>
+
+<%- include('includes/footer') %>

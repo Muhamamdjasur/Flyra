@@ -100,3 +100,19 @@ body {
   text-align: center;
   color: #7b8aa0;
 }
+
+.board-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  column-gap: 20px;
+}
+
+.form-actions {
+  margin-top: 18px;
+}

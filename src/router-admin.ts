@@ -1,6 +1,7 @@
 import express from "express";
 const routerAdmin = express.Router();
 import agencyController from "./controllers/agency.controller";
+import flightController from "./controllers/flight.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Agency */
@@ -19,6 +20,22 @@ routerAdmin.get("/logout", agencyController.logout);
 routerAdmin.get("/check-me", agencyController.checkAuthSession);
 
 /** Flight */
+routerAdmin.get(
+    "/flight/all",
+    agencyController.verifyAgency,
+    flightController.getAllFlights
+);
+routerAdmin.post(
+    "/flight/create",
+    agencyController.verifyAgency,
+    makeUploader("flights").array("flightImages", 5),
+    flightController.createNewFlight
+);
+routerAdmin.post(
+    "/flight/:id",
+    agencyController.verifyAgency,
+    flightController.updateChosenFlight
+);
 
 /** User */
 routerAdmin.get(
