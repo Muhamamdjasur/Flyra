@@ -20,8 +20,12 @@ const routes = [
 async function seed() {
     await mongoose.connect(process.env.MONGO_URL as string, {});
 
-    const exist = await FlightModel.countDocuments({ departureAt: { $gt: new Date() } });
-    if (exist) console.log(`There are already ${exist} upcoming flights, nothing added.`);
+    // only sample flights are checked, flights added from the admin panel do not matter
+    const exist = await FlightModel.countDocuments({
+        flightNumber: { $in: routes.map((route) => route[1]) },
+        departureAt: { $gt: new Date() },
+    });
+    if (exist) console.log(`Sample flights are already added (${exist}), nothing added.`);
     else {
         const flights = routes.map(([airline, number, from, to, collection, hours, price], index) => {
             const departureAt = new Date(Date.now() + (index + 3) * DAY);

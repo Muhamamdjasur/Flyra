@@ -7,11 +7,17 @@ dotenv.config();
 import assert from "assert";
 import axios from "axios";
 
-const url = `http://localhost:${process.env.PORT ?? 3003}`;
+const url = `http://127.0.0.1:${process.env.PORT ?? 3003}`;
 
 async function smoke() {
     const stamp = Date.now();
     const api = axios.create({ baseURL: url, validateStatus: () => true });
+
+    try {
+        await api.get("/admin");
+    } catch (err) {
+        throw new Error(`Server is not running on ${url}. Start it first: npm run start:dev`);
+    }
 
     const signup = await api.post("/member/signup", {
         memberNick: `test${stamp}`,
@@ -19,7 +25,7 @@ async function smoke() {
         memberPassword: "test-password",
         memberType: "AGENCY",
     });
-    assert.strictEqual(signup.status, 201);
+    assert.strictEqual(signup.status, 201, `signup: ${JSON.stringify(signup.data)}`);
     assert.strictEqual(signup.data.member.memberType, "USER");
     const auth = { headers: { Cookie: `accessToken=${signup.data.accessToken}` } };
     console.log("OK signup");
@@ -60,6 +66,6 @@ async function smoke() {
 }
 
 smoke().catch((err) => {
-    console.log("SMOKE FAILED:", err.message);
+    console.log("SMOKE FAILED:", err.message || err.code || err);
     process.exit(1);
 });
