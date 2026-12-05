@@ -20,36 +20,37 @@ const routes = [
 async function seed() {
     await mongoose.connect(process.env.MONGO_URL as string, {});
 
-    // only sample flights are checked, flights added from the admin panel do not matter
-    const exist = await FlightModel.countDocuments({
-        flightNumber: { $in: routes.map((route) => route[1]) },
-        departureAt: { $gt: new Date() },
-    });
-    if (exist) console.log(`Sample flights are already added (${exist}), nothing added.`);
-    else {
-        const flights = routes.map(([airline, number, from, to, collection, hours, price], index) => {
-            const departureAt = new Date(Date.now() + (index + 3) * DAY);
-            departureAt.setUTCMinutes(0, 0, 0);
-            return {
-                flightStatus: FlightStatus.PROCESS,
-                flightCollection: collection,
-                flightNumber: number,
-                flightAirline: airline,
-                flightFrom: from,
-                flightTo: to,
-                departureAt,
-                arrivalAt: new Date(departureAt.getTime() + hours * HOUR),
-                flightClass: FlightClass.ECONOMY,
-                flightBaggage: 23,
-                flightPrice: price,
-                flightLeftSeats: 50,
-                flightDesc: `${from} - ${to} flight with ${airline}`,
-                flightImages: ["img/flight.svg"],
-            };
+    let added = 0;
+    for (const [index, [airline, number, from, to, collection, hours, price]] of routes.entries()) {
+        // skip a sample flight only if it is already visible on the site
+        const exist = await FlightModel.exists({
+            flightNumber: number,
+            flightStatus: FlightStatus.PROCESS,
+            departureAt: { $gt: new Date() },
         });
-        await FlightModel.insertMany(flights);
-        console.log(`${flights.length} flights added.`);
+        if (exist) continue;
+
+        const departureAt = new Date(Date.now() + (index + 3) * DAY);
+        departureAt.setUTCMinutes(0, 0, 0);
+        await FlightModel.create({
+            flightStatus: FlightStatus.PROCESS,
+            flightCollection: collection,
+            flightNumber: number,
+            flightAirline: airline,
+            flightFrom: from,
+            flightTo: to,
+            departureAt,
+            arrivalAt: new Date(departureAt.getTime() + hours * HOUR),
+            flightClass: FlightClass.ECONOMY,
+            flightBaggage: 23,
+            flightPrice: price,
+            flightLeftSeats: 50,
+            flightDesc: `${from} - ${to} flight with ${airline}`,
+            flightImages: ["img/flight.svg"],
+        });
+        added++;
     }
+    console.log(added ? `${added} sample flights added.` : "Sample flights are already added, nothing added.");
 
     await mongoose.disconnect();
 }
