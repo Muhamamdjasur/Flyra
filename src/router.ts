@@ -2,6 +2,7 @@ import express from "express";
 const router = express.Router();
 import memberController from "./controllers/member.controller";
 import flightController from "./controllers/flight.controller";
+import bookingController from "./controllers/booking.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Member */
@@ -36,5 +37,20 @@ router.get(
 );
 
 /** Booking */
+router.post(
+    "/booking/create",
+    memberController.verifyAuth,
+    bookingController.createBooking
+);
+router.get(
+    "/booking/all",
+    memberController.verifyAuth,
+    bookingController.getMyBookings
+);
+router.post(
+    "/booking/update",
+    memberController.verifyAuth,
+    bookingController.updateBooking
+);
 
 export default router;

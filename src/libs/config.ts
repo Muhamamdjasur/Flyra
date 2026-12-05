@@ -5,6 +5,7 @@ export const MORGAN_FORMAT = `:method :url :response-time [:status] \n`;
 
 /** All flight times are entered and searched in this time zone (Korea) **/
 export const TIME_OFFSET = "+09:00";
+export const TIME_ZONE = "Asia/Seoul";
 
 export const SERVICE_FEE = 5;
 export const FREE_FEE_AMOUNT = 100;

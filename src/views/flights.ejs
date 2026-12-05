@@ -63,7 +63,7 @@
           <td><%= key + 1 %></td>
           <td><b><%= value.flightNumber %></b><br /><small><%= value.flightAirline %></small></td>
           <td><%= value.flightFrom %> &rarr; <%= value.flightTo %></td>
-          <td><%= new Date(value.departureAt).toLocaleString("sv-SE", { timeZone: timeOffset }).slice(0, 16) %></td>
+          <td><%= new Date(value.departureAt).toLocaleString("sv-SE", { timeZone: timeZone }).slice(0, 16) %></td>
           <td><%= value.flightClass %></td>
           <td>$<%= value.flightPrice %></td>
           <td><%= value.flightLeftSeats %></td>

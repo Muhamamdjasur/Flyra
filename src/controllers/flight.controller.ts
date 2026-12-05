@@ -5,7 +5,7 @@ import FlightService from "../models/Flight.service";
 import { FlightInput, FlightInquiry } from "../libs/types/flight";
 import { AdminRequest, ExtendedRequest } from "../libs/types/member";
 import { FlightClass, FlightCollection } from "../libs/enums/flight.enum";
-import { TIME_OFFSET } from "../libs/config";
+import { TIME_ZONE } from "../libs/config";
 
 const flightService = new FlightService();
 
@@ -74,7 +74,7 @@ flightController.getAllFlights = async (req: Request, res: Response) => {
         console.log("getAllFlights");
         const flights = await flightService.getAllFlights();
 
-        res.render("flights", { flights: flights, timeOffset: TIME_OFFSET });
+        res.render("flights", { flights: flights, timeZone: TIME_ZONE });
     } catch (err) {
         console.log("Error, getAllFlights:", err);
         if (err instanceof Errors) res.status(err.code).json(err);
