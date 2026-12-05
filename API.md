@@ -1,7 +1,8 @@
 # Flyra API (for flyra-react)
 
 Server: `http://localhost:3003`. Auth routes need the `accessToken` cookie (`withCredentials: true`).
-Errors look like `{ "code": 400, "message": "..." }`. Image URL: `${serverApi}/${path}`.
+Errors look like `{ "code": 400, "message": "..." }`.
+Image URL: `${serverApi}/${path}`, or the path itself when it starts with `https://` (sample photos from Unsplash).
 
 ## Member
 

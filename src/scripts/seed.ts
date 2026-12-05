@@ -10,16 +10,31 @@ import { FlightClass, FlightCollection, FlightStatus } from "../libs/enums/fligh
 const HOUR = 60 * 60 * 1000;
 const DESTINATIONS = path.join(__dirname, "../public/img/destinations");
 
+/** free photos from Unsplash (Unsplash License), shown straight from images.unsplash.com **/
+const unsplash = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
+const DESTINATION_PHOTOS: Record<string, string> = {
+    tashkent: unsplash("photo-1622030797403-fa221ce5d208"),
+    samarkand: unsplash("photo-1787472259744-be2c02928b87"),
+    tokyo: unsplash("photo-1513407030348-c983a97b98d8"),
+    jeju: unsplash("photo-1616798249081-30877e213b16"),
+    seoul: unsplash("photo-1724416823399-a4ca50ebfe62"),
+    busan: unsplash("photo-1541055575455-df3a497caa48"),
+};
+
 /**
- * "Tashkent" => "img/destinations/tashkent.jpg"
- * a photo (jpg, jpeg, png, webp) is used first, then the svg drawing
+ * "Tashkent" => picture for the flight, in this order:
+ * 1. your own photo in public/img/destinations (tashkent.jpg, .jpeg, .png, .webp)
+ * 2. Unsplash photo
+ * 3. svg drawing
  */
 const destinationImage = (city: string): string => {
     const name = city.trim().toLowerCase();
-    for (const ext of ["jpg", "jpeg", "png", "webp", "svg"]) {
-        const file = `${name}.${ext}`;
-        if (fs.existsSync(path.join(DESTINATIONS, file))) return `img/destinations/${file}`;
-    }
+    const exist = (file: string) => fs.existsSync(path.join(DESTINATIONS, file));
+
+    for (const ext of ["jpg", "jpeg", "png", "webp"])
+        if (exist(`${name}.${ext}`)) return `img/destinations/${name}.${ext}`;
+    if (DESTINATION_PHOTOS[name]) return DESTINATION_PHOTOS[name];
+    if (exist(`${name}.svg`)) return `img/destinations/${name}.svg`;
     return "img/flight.svg";
 };
 const DAY = 24 * HOUR;
@@ -70,7 +85,11 @@ async function seed() {
 
     // flights with a sample picture get the best destination picture (a new photo too)
     const oldFlights = await FlightModel.find({
-        $or: [{ flightImages: ["img/flight.svg"] }, { flightImages: { $regex: "^img/destinations/" } }],
+        $or: [
+            { flightImages: ["img/flight.svg"] },
+            { flightImages: { $regex: "^img/destinations/" } },
+            { flightImages: { $regex: "^https://images.unsplash.com/" } },
+        ],
     }).exec();
     let updated = 0;
     for (const flight of oldFlights) {
