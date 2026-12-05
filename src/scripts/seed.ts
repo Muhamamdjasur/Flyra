@@ -1,11 +1,22 @@
 /** adds sample flights for development: npm run seed **/
 import dotenv from "dotenv";
 dotenv.config();
+import fs from "fs";
+import path from "path";
 import mongoose from "mongoose";
 import FlightModel from "../schema/Flight.model";
 import { FlightClass, FlightCollection, FlightStatus } from "../libs/enums/flight.enum";
 
 const HOUR = 60 * 60 * 1000;
+const DESTINATIONS = path.join(__dirname, "../public/img/destinations");
+
+/** "Tashkent" => "img/destinations/tashkent.svg" (if the picture exists) **/
+const destinationImage = (city: string): string => {
+    const file = `${city.trim().toLowerCase()}.svg`;
+    return fs.existsSync(path.join(DESTINATIONS, file))
+        ? `img/destinations/${file}`
+        : "img/flight.svg";
+};
 const DAY = 24 * HOUR;
 
 const routes = [
@@ -46,11 +57,22 @@ async function seed() {
             flightPrice: price,
             flightLeftSeats: 50,
             flightDesc: `${from} - ${to} flight with ${airline}`,
-            flightImages: ["img/flight.svg"],
+            flightImages: [destinationImage(to)],
         });
         added++;
     }
     console.log(added ? `${added} sample flights added.` : "Sample flights are already added, nothing added.");
+
+    // old sample flights get the destination picture too
+    const oldFlights = await FlightModel.find({ flightImages: ["img/flight.svg"] }).exec();
+    let updated = 0;
+    for (const flight of oldFlights) {
+        const image = destinationImage(flight.flightTo as string);
+        if (image === "img/flight.svg") continue;
+        await FlightModel.updateOne({ _id: flight._id }, { flightImages: [image] }).exec();
+        updated++;
+    }
+    if (updated) console.log(`${updated} flights got a destination picture.`);
 
     await mongoose.disconnect();
 }
