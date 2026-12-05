@@ -19,9 +19,15 @@ export enum Message {
     TOKEN_CREATION_FAILED = "Token creation error!",
     NO_MEMBER_NICK = "No member with that member nick!",
     BLOCKED_USER = "You have been blocked, solve it yourself",
-    WRONG_PASSWORD = "Wrong password, Please ty again!",
+    WRONG_PASSWORD = "Wrong password, Please try again!",
     NOT_AUTHENTICATED = "You are not authenticated, Please login first!",
-    
+    FULFILL_INPUTS = "Please fulfill all inputs!",
+    ONLY_IMAGES = "Only images with jpg, jpeg, png format allowed!",
+
+    WRONG_FLIGHT_TIME = "Arrival time must be after departure time!",
+    SAME_CITY = "Departure and arrival cities must be different!",
+    NO_SEATS = "Not enough seats or the flight is not available!",
+    WRONG_BOOKING_STATUS = "This booking status change is not allowed!",
 }
 
 class Errors extends Error {
@@ -32,7 +38,6 @@ class Errors extends Error {
         code: HttpCode.INTERNAL_SERVER_ERROR,
         message: Message.SOMETHING_WENT_WRONG
     }
-
 
     constructor(statusCode: HttpCode, statusMessage: Message) {
         super();

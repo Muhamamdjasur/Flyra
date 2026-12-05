@@ -1,6 +1,6 @@
 import "dotenv/config";
 
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import path from "path";
 import morgan from "morgan";
@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import router from "./router";
 import routerAdmin from "./router-admin";
 import { MORGAN_FORMAT } from "./libs/config";
+import Errors, { HttpCode, Message } from "./libs/Errors";
 
 /** 1-ENTRANCE **/
 const app = express();
@@ -29,5 +30,14 @@ app.set("view engine", "ejs");
 /** 4-ROUTERS **/
 app.use("/admin", routerAdmin);  // EJS
 app.use("/", router);            // REACT
+
+/** 5-ERRORS (uploader and wrong request body) **/
+app.use(function (err: any, req: Request, res: Response, next: NextFunction) {
+    console.log("Error, app:", err);
+    const error = err instanceof Errors
+        ? err
+        : new Errors(HttpCode.BAD_REQUEST, Message.SOMETHING_WENT_WRONG);
+    res.status(error.code).json(error);
+});
 
 export default app;
