@@ -1,0 +1,35 @@
+<%- include('includes/header') %>
+
+<main class="page">
+  <div class="card-box">
+    <h3>Users</h3>
+    <table class="table table-hover">
+      <thead>
+        <tr><th>T/r</th><th>Name</th><th>Phone</th><th>Points</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <% users.forEach(function (value, key) { %>
+        <tr>
+          <td><%= key + 1 %></td>
+          <td><%= value.memberNick %></td>
+          <td><%= value.memberPhone %></td>
+          <td><%= value.memberPoints %></td>
+          <td>
+            <select class="form-control member-status" id="<%= value._id %>">
+              <% ["ACTIVE", "BLOCK", "DELETE"].forEach(function (status) { %>
+              <option value="<%= status %>" <%= value.memberStatus === status ? "selected" : "" %>><%= status %></option>
+              <% }) %>
+            </select>
+          </td>
+        </tr>
+        <% }) %>
+        <% if (!users.length) { %>
+        <tr><td colspan="5" class="no-data">No users yet!</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</main>
+<script src="/js/users.js"></script>
+
+<%- include('includes/footer') %>

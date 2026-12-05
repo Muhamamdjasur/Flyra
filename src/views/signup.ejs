@@ -1,0 +1,23 @@
+<%- include('includes/header') %>
+
+<main class="page">
+  <form class="card-box auth-box" onsubmit="return validateSignupForm()" action="/admin/signup" method="POST" enctype="multipart/form-data">
+    <h3>Signup</h3>
+    <label>Agency name *</label>
+    <input class="form-control member-nick" type="text" name="memberNick" placeholder="Username" />
+    <label>Phone *</label>
+    <input class="form-control member-phone" type="text" name="memberPhone" placeholder="Phone" />
+    <label>Password *</label>
+    <input class="form-control member-password" type="password" name="memberPassword" placeholder="Password" />
+    <label>Repeat password *</label>
+    <input class="form-control confirm-password" type="password" placeholder="Repeat password" />
+    <label>Agency logo * (jpg, jpeg, png)</label>
+    <input class="form-control-file member-image" type="file" name="memberImage" accept=".jpg,.jpeg,.png" />
+    <img class="upload-img-frame" alt="" hidden />
+    <button class="btn btn-primary btn-block" type="submit">Signup</button>
+    <p>Already signed up? <a href="/admin/login">Login</a></p>
+  </form>
+</main>
+<script src="/js/signup.js"></script>
+
+<%- include('includes/footer') %>

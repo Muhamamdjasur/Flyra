@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Flyra Admin</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" type="text/css" href="/css/main.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1/dist/axios.min.js"></script>
+  </head>
+  <body>
+    <nav class="navigation-menu">
+      <a class="brand" href="/admin">&#9992; Flyra</a>
+      <div class="nav-links">
+        <a href="/admin">Home</a>
+        <% if (!member) { %>
+        <a href="/admin/signup">Signup</a>
+        <a href="/admin/login">Login</a>
+        <% } else { %>
+        <a href="/admin/flight/all">Flights</a>
+        <a href="/admin/user/all">Users</a>
+        <a href="/admin/logout" onclick="return confirm('Do you want to logout?')">Logout</a>
+        <% } %>
+      </div>
+    </nav>

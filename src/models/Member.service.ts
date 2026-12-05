@@ -130,6 +130,70 @@ class MemberService {
         return result as unknown as Member;
     }
 
+    /** SSR */
+
+    public async processSignup(input: MemberInput): Promise<Member> {
+        const exist = await this.memberModel
+            .findOne({ memberType: MemberType.AGENCY })
+            .exec();
+        if (exist) throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+
+        input.memberPassword = await this.hashPassword(String(input.memberPassword));
+
+        try {
+            const result = await this.memberModel.create(input);
+            const member = result.toObject() as unknown as Member;
+            delete member.memberPassword;
+            return member;
+        } catch (err) {
+            console.log("Error, model:processSignup", err);
+            throw new Errors(HttpCode.BAD_REQUEST, Message.CREATE_FAILED);
+        }
+    }
+
+    public async processLogin(input: LoginInput): Promise<Member> {
+        const member = await this.memberModel
+            .findOne(
+                { memberNick: String(input.memberNick), memberType: MemberType.AGENCY },
+                { memberNick: 1, memberPassword: 1 }
+            )
+            .exec();
+        if (!member) throw new Errors(HttpCode.NOT_FOUND, Message.NO_MEMBER_NICK);
+
+        const isMatch = await bcrypt.compare(
+            String(input.memberPassword),
+            member.memberPassword as string
+        );
+        if (!isMatch) throw new Errors(HttpCode.UNAUTHORIZED, Message.WRONG_PASSWORD);
+
+        return (await this.memberModel.findById(member._id).lean().exec()) as unknown as Member;
+    }
+
+    public async getUsers(): Promise<Member[]> {
+        const result = await this.memberModel
+            .find({ memberType: MemberType.USER })
+            .sort({ createdAt: -1 })
+            .lean()
+            .exec();
+
+        return result as unknown as Member[];
+    }
+
+    public async updateChosenUser(input: MemberUpdateInput): Promise<Member> {
+        const memberId = shapeIntoMongooseObjectId(input._id);
+        const result = await this.memberModel
+            .findOneAndUpdate(
+                { _id: memberId, memberType: MemberType.USER },
+                { memberStatus: input.memberStatus },
+                { new: true, runValidators: true }
+            )
+            .lean()
+            .exec();
+        if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
+
+        return result as unknown as Member;
+    }
+
     private async hashPassword(password: string): Promise<string> {
         const salt = await bcrypt.genSalt();
         return bcrypt.hash(password, salt);

@@ -1,0 +1,15 @@
+<%- include('includes/header') %>
+
+<main class="page">
+  <form class="card-box auth-box" action="/admin/login" method="POST">
+    <h3>Login</h3>
+    <label>Agency name *</label>
+    <input class="form-control" type="text" name="memberNick" placeholder="Username" required />
+    <label>Password *</label>
+    <input class="form-control" type="password" name="memberPassword" placeholder="Password" required />
+    <button class="btn btn-primary btn-block" type="submit">Login</button>
+    <p>Not registered yet? <a href="/admin/signup">Signup</a></p>
+  </form>
+</main>
+
+<%- include('includes/footer') %>

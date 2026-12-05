@@ -1,0 +1,17 @@
+<%- include('includes/header') %>
+
+<main class="page home-page">
+  <div class="hero">
+    <span class="hero-plane">&#9992;</span>
+    <h1>Fly your way</h1>
+    <% if (member) { %>
+    <p>Welcome back, <b><%= member.memberNick %></b></p>
+    <a class="btn btn-primary" href="/admin/flight/all">Manage flights</a>
+    <% } else { %>
+    <p>Flyra agency admin panel</p>
+    <a class="btn btn-primary" href="/admin/login">Login</a>
+    <% } %>
+  </div>
+</main>
+
+<%- include('includes/footer') %>
