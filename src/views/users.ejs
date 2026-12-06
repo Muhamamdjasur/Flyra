@@ -15,7 +15,7 @@
           <td><%= value.memberPhone %></td>
           <td><%= value.memberPoints %></td>
           <td>
-            <select class="form-control member-status" id="<%= value._id %>">
+            <select class="status-select member-status status-<%= value.memberStatus %>" id="<%= value._id %>">
               <% ["ACTIVE", "BLOCK", "DELETE"].forEach(function (status) { %>
               <option value="<%= status %>" <%= value.memberStatus === status ? "selected" : "" %>><%= status %></option>
               <% }) %>

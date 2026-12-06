@@ -33,6 +33,17 @@ routerAdmin.post(
     flightController.createNewFlight
 );
 routerAdmin.post(
+    "/flight/edit/:id",
+    agencyController.verifyAgency,
+    makeUploader("flights").array("flightImages", 5),
+    flightController.editFlight
+);
+routerAdmin.post(
+    "/flight/delete/:id",
+    agencyController.verifyAgency,
+    flightController.deleteFlight
+);
+routerAdmin.post(
     "/flight/:id",
     agencyController.verifyAgency,
     flightController.updateChosenFlight

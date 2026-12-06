@@ -6,7 +6,11 @@ $(function () {
         axios
             .post("/admin/user/edit", { _id: id, memberStatus: memberStatus })
             .then((response) => {
-                if (response.data.data) $(e.target).blur();
+                if (response.data.data)
+                    $(e.target)
+                        .removeClass("status-ACTIVE status-BLOCK status-DELETE")
+                        .addClass(`status-${memberStatus}`)
+                        .blur();
                 else alert("User update failed!");
             })
             .catch((err) => {

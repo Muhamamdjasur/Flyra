@@ -1,20 +1,32 @@
 <%- include('includes/header') %>
+<%
+  // "2026-12-20T09:30" in Korea time for <input type="datetime-local">
+  function kst(date) {
+    return new Date(date).toLocaleString("sv-SE", { timeZone: timeZone }).slice(0, 16).replace(" ", "T");
+  }
+%>
 
 <main class="page">
   <div class="card-box">
     <div class="board-top">
-      <h3>Flights</h3>
-      <button class="btn btn-primary" id="new-flight-btn" type="button">+ New flight</button>
+      <div>
+        <h3>Flights</h3>
+        <p class="hint">New flights start as PAUSE. Set PROCESS to show them on the site. Times are Korea time.</p>
+      </div>
+      <button class="btn-pill btn-blue" id="new-flight-btn" type="button">
+        <i class="bi bi-plus-lg"></i> New flight
+      </button>
     </div>
 
-    <form id="new-flight-form" onsubmit="return validateFlightForm()" action="/admin/flight/create" method="POST" enctype="multipart/form-data" style="display: none">
+    <form id="flight-form" onsubmit="return validateFlightForm()" action="/admin/flight/create" method="POST" enctype="multipart/form-data" style="display: none">
+      <h5 class="form-title">New flight</h5>
       <div class="form-grid">
         <div><label>Airline *</label><input class="form-control" name="flightAirline" placeholder="Korean Air" required /></div>
         <div><label>Flight number *</label><input class="form-control" name="flightNumber" placeholder="KE941" required /></div>
-        <div><label>From *</label><input class="form-control flight-from" name="flightFrom" placeholder="Seoul" required /></div>
-        <div><label>To *</label><input class="form-control flight-to" name="flightTo" placeholder="Tashkent" required /></div>
-        <div><label>Departure (KST) *</label><input class="form-control departure-at" type="datetime-local" name="departureAt" required /></div>
-        <div><label>Arrival (KST) *</label><input class="form-control arrival-at" type="datetime-local" name="arrivalAt" required /></div>
+        <div><label>From *</label><input class="form-control" name="flightFrom" placeholder="Seoul" required /></div>
+        <div><label>To *</label><input class="form-control" name="flightTo" placeholder="Tashkent" required /></div>
+        <div><label>Departure (KST) *</label><input class="form-control" type="datetime-local" name="departureAt" required /></div>
+        <div><label>Arrival (KST) *</label><input class="form-control" type="datetime-local" name="arrivalAt" required /></div>
         <div>
           <label>Type *</label>
           <select class="form-control" name="flightCollection">
@@ -40,44 +52,64 @@
           </select>
         </div>
         <div><label>Price ($) *</label><input class="form-control" type="number" min="0" name="flightPrice" required /></div>
-        <div><label>Seats *</label><input class="form-control" type="number" min="0" step="1" name="flightLeftSeats" required /></div>
-        <div><label>Images * (max 5)</label><input class="form-control-file flight-images" type="file" name="flightImages" accept=".jpg,.jpeg,.png" multiple required /></div>
+        <div><label>Seats left *</label><input class="form-control" type="number" min="0" step="1" name="flightLeftSeats" required /></div>
+        <div>
+          <label class="images-label">Images * (max 5)</label>
+          <input class="form-control-file flight-images" type="file" name="flightImages" accept=".jpg,.jpeg,.png" multiple />
+        </div>
       </div>
       <label>Description</label>
       <textarea class="form-control" name="flightDesc" rows="3"></textarea>
       <div class="form-actions">
-        <button class="btn btn-success" type="submit">Create</button>
-        <button class="btn btn-light" id="cancel-btn" type="button">Cancel</button>
+        <button class="btn-pill btn-green" type="submit"><i class="bi bi-check-lg"></i> <span class="submit-text">Create</span></button>
+        <button class="btn-pill btn-light-gray" id="cancel-btn" type="button"><i class="bi bi-x-lg"></i> Cancel</button>
       </div>
     </form>
   </div>
 
   <div class="card-box table-responsive">
-    <table class="table table-hover">
+    <table class="table table-hover flights-table">
       <thead>
-        <tr><th>T/r</th><th>Flight</th><th>Route</th><th>Departure (KST)</th><th>Class</th><th>Price</th><th>Seats</th><th>Status</th></tr>
+        <tr><th>T/r</th><th>Flight</th><th>Route</th><th>Departure (KST)</th><th>Class</th><th>Price</th><th>Seats</th><th>Status</th><th class="text-right">Actions</th></tr>
       </thead>
       <tbody>
         <% flights.forEach(function (value, key) { %>
-        <tr>
+        <tr class="<%= value.flightStatus === 'DELETE' ? 'row-deleted' : '' %>">
           <td><%= key + 1 %></td>
           <td><b><%= value.flightNumber %></b><br /><small><%= value.flightAirline %></small></td>
           <td><%= value.flightFrom %> &rarr; <%= value.flightTo %></td>
-          <td><%= new Date(value.departureAt).toLocaleString("sv-SE", { timeZone: timeZone }).slice(0, 16) %></td>
+          <td><%= kst(value.departureAt).replace("T", " ") %></td>
           <td><%= value.flightClass %></td>
           <td>$<%= value.flightPrice %></td>
           <td><%= value.flightLeftSeats %></td>
           <td>
-            <select class="form-control flight-status" id="<%= value._id %>">
+            <select class="status-select flight-status status-<%= value.flightStatus %>" id="<%= value._id %>">
               <% ["PAUSE", "PROCESS", "DELETE"].forEach(function (status) { %>
               <option value="<%= status %>" <%= value.flightStatus === status ? "selected" : "" %>><%= status %></option>
               <% }) %>
             </select>
           </td>
+          <td class="actions">
+            <button class="icon-btn edit-btn" type="button" title="Edit"
+              data-id="<%= value._id %>"
+              data-flight="<%= JSON.stringify({
+                flightAirline: value.flightAirline, flightNumber: value.flightNumber,
+                flightFrom: value.flightFrom, flightTo: value.flightTo,
+                departureAt: kst(value.departureAt), arrivalAt: kst(value.arrivalAt),
+                flightCollection: value.flightCollection, flightClass: value.flightClass,
+                flightBaggage: value.flightBaggage, flightPrice: value.flightPrice,
+                flightLeftSeats: value.flightLeftSeats, flightDesc: value.flightDesc || ''
+              }) %>">
+              <i class="bi bi-pencil"></i>
+            </button>
+            <button class="icon-btn delete-btn" type="button" title="Delete" data-id="<%= value._id %>" data-name="<%= value.flightNumber %> <%= value.flightFrom %> → <%= value.flightTo %>">
+              <i class="bi bi-trash3"></i>
+            </button>
+          </td>
         </tr>
         <% }) %>
         <% if (!flights.length) { %>
-        <tr><td colspan="8" class="no-data">No flights yet!</td></tr>
+        <tr><td colspan="9" class="no-data">No flights yet!</td></tr>
         <% } %>
       </tbody>
     </table>

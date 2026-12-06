@@ -43,6 +43,9 @@ export enum Message {
     PAYMENT_TIME_OVER = "Payment time is over, the booking was cancelled!",
     PAYMENT_METHOD = "Please choose a payment method!",
     ALREADY_PAID = "This booking is already paid or cancelled!",
+
+    FLIGHT_HAS_BOOKINGS = "This flight has active bookings, it can not be deleted. Set it to PAUSE instead!",
+    FLIGHT_LOCKED = "This flight has active bookings: route and time can not be changed!",
 }
 
 class Errors extends Error {

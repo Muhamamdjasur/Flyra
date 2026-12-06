@@ -128,6 +128,36 @@ flightController.createNewFlight = async (req: AdminRequest, res: Response) => {
     }
 };
 
+flightController.editFlight = async (req: AdminRequest, res: Response) => {
+    try {
+        console.log("editFlight");
+        const data: FlightInput = req.body;
+        data.flightImages = (req.files ?? []).map((ele) => ele.path.replace(/\\/g, "/"));
+
+        await flightService.editFlight(String(req.params.id), data);
+
+        res.send(`<script> alert("Flight Updated Successfully!"); window.location.replace('/admin/flight/all') </script>`);
+    } catch (err) {
+        console.log("Error, editFlight:", err);
+        const message =
+            err instanceof Errors ? err.message : Message.SOMETHING_WENT_WRONG;
+        res.send(`<script> alert("${message}"); window.location.replace('/admin/flight/all') </script>`);
+    }
+};
+
+flightController.deleteFlight = async (req: Request, res: Response) => {
+    try {
+        console.log("deleteFlight");
+        const result = await flightService.deleteFlight(String(req.params.id));
+
+        res.status(HttpCode.OK).json({ data: result });
+    } catch (err) {
+        console.log("Error, deleteFlight:", err);
+        if (err instanceof Errors) res.status(err.code).json(err);
+        else res.status(Errors.standard.code).json(Errors.standard);
+    }
+};
+
 flightController.updateChosenFlight = async (req: Request, res: Response) => {
     try {
         console.log("updateChosenFlight");

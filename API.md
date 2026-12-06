@@ -90,6 +90,10 @@ After payment every passenger gets a ticket number: `FL7K2Q-01`.
 
 Admin: `/admin/booking/all` shows the last 100 bookings with passengers.
 
+Admin flights (`/admin/flight/all`): create, edit (`/admin/flight/edit/:id`), delete (`/admin/flight/delete/:id`), status.
+- a flight with active bookings can not be deleted, and its route and time can not be changed
+- a flight with only old bookings is hidden (status DELETE), a flight without bookings is removed
+
 ## Burak -> Flyra
 
 | Burak | Flyra |
