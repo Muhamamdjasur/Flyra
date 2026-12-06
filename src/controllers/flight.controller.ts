@@ -67,6 +67,32 @@ flightController.getFlight = async (req: ExtendedRequest, res: Response) => {
     }
 };
 
+flightController.likeFlight = async (req: ExtendedRequest, res: Response) => {
+    try {
+        console.log("likeFlight");
+        const result = await flightService.likeFlight(req.member._id, String(req.params.id));
+
+        res.status(HttpCode.OK).json(result);
+    } catch (err) {
+        console.log("Error, likeFlight:", err);
+        if (err instanceof Errors) res.status(err.code).json(err);
+        else res.status(Errors.standard.code).json(Errors.standard);
+    }
+};
+
+flightController.getLikedFlights = async (req: ExtendedRequest, res: Response) => {
+    try {
+        console.log("getLikedFlights");
+        const result = await flightService.getLikedFlights(req.member._id);
+
+        res.status(HttpCode.OK).json(result);
+    } catch (err) {
+        console.log("Error, getLikedFlights:", err);
+        if (err instanceof Errors) res.status(err.code).json(err);
+        else res.status(Errors.standard.code).json(Errors.standard);
+    }
+};
+
 /** SSR */
 
 flightController.getAllFlights = async (req: Request, res: Response) => {

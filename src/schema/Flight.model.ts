@@ -87,6 +87,11 @@ const flightSchema = new Schema(
             type: Number,
             default: 0,
         },
+
+        flightLikes: {
+            type: Number,
+            default: 0,
+        },
     },
     { timestamps: true }
 );

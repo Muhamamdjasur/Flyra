@@ -41,6 +41,15 @@ async function smoke() {
     assert.strictEqual(viewed.data.flightViews, flight.flightViews + 1);
     console.log("OK cities and view count");
 
+    assert.strictEqual((await api.post(`/flight/like/${flight._id}`)).status, 401);
+    const liked = await api.post(`/flight/like/${flight._id}`, {}, auth);
+    assert.strictEqual(liked.data.flightLikes, (flight.flightLikes ?? 0) + 1);
+    assert.strictEqual((await api.get("/flight/liked", auth)).data[0]._id, flight._id);
+    const unliked = await api.post(`/flight/like/${flight._id}`, {}, auth);
+    assert.strictEqual(unliked.data.flightLikes, flight.flightLikes ?? 0);
+    assert.strictEqual((await api.get("/flight/liked", auth)).data.length, 0);
+    console.log("OK like, saved flights, unlike");
+
     const passenger = (firstName: string, passportNumber: string) => ({
         firstName,
         lastName: "Tester",

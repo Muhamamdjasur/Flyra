@@ -25,8 +25,10 @@ signup and login return `{ member, accessToken }`.
 | GET | /flight/all | query below |
 | GET | /flight/cities | `{ from: [], to: [] }` for the search form |
 | GET | /flight/:id | counts a view for a logged in member |
+| POST | /flight/like/:id | auth: like <=> unlike, returns the flight with `flightLikes` |
+| GET | /flight/liked | auth: saved (liked) flights, the last liked first |
 
-Query: `page`, `limit`, `order` (createdAt, flightViews, flightPrice, departureAt),
+Query: `page`, `limit`, `order` (createdAt, flightViews, flightLikes, flightPrice, departureAt),
 `flightCollection` (DOMESTIC, INTERNATIONAL), `flightClass` (ECONOMY, BUSINESS, FIRST),
 `flightFrom`, `flightTo`, `date` (YYYY-MM-DD, Korea time), `search`.
 

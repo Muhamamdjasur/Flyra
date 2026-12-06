@@ -33,6 +33,7 @@ Har bir commitdagi o'zgarishni ko'rish: `git log --oneline`, keyin `git show <ko
 | Yo'lovchilar | `libs/utils/passenger.ts`: pasport, yosh, muddat qoidalari bitta joyda |
 | PNR | `makeBookingCode`: takrorlansa (`11000` xato) qayta urinadi |
 | To'lov muddati | `cancelExpiredBookings`: har daqiqada to'lanmagan bronni bekor qiladi |
+| Like | `Like.service.ts`: View naqshi kabi, bitta user bitta reysga bitta like (unique index) |
 | E-ticket | `issueTicketNumbers`: to'lovdan keyin `FL7K2Q-01` |
 
 ## O'zingni tekshir

@@ -8,16 +8,20 @@ import { Types } from "mongoose";
 import ViewService from "./View.service";
 import { ViewInput } from "../libs/types/view";
 import { ViewGroup } from "../libs/enums/view.enum";
+import LikeService from "./Like.service";
+import { LikeGroup } from "../libs/enums/like.enum";
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 class FlightService {
     private readonly flightModel;
     public viewService;
+    public likeService;
 
     constructor() {
         this.flightModel = FlightModel;
         this.viewService = new ViewService();
+        this.likeService = new LikeService();
     }
 
     /** SPA */
@@ -56,6 +60,7 @@ class FlightService {
         const sorts: Record<string, 1 | -1> = {
             createdAt: -1,
             flightViews: -1,
+            flightLikes: -1,
             flightPrice: 1,
             departureAt: 1,
         };
@@ -120,6 +125,43 @@ class FlightService {
         }
 
         return result;
+    }
+
+    /** like <=> unlike a flight, the like counter changes too **/
+    public async likeFlight(memberId: Types.ObjectId, id: string): Promise<Flight> {
+        const flightId = this.shapeId(id);
+        const exist = await this.flightModel
+            .exists({ _id: flightId, flightStatus: { $ne: FlightStatus.DELETE } })
+            .exec();
+        if (!exist) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+        const modifier = await this.likeService.toggleLike({
+            memberId: shapeIntoMongooseObjectId(memberId),
+            likeRefId: flightId,
+            likeGroup: LikeGroup.FLIGHT,
+        });
+
+        const result = (await this.flightModel
+            .findByIdAndUpdate(flightId, { $inc: { flightLikes: modifier } }, { new: true })
+            .lean()
+            .exec()) as unknown as Flight;
+        return result;
+    }
+
+    /** saved flights of a member, the last liked first **/
+    public async getLikedFlights(memberId: Types.ObjectId): Promise<Flight[]> {
+        const ids = await this.likeService.getLikedRefIds({
+            memberId: shapeIntoMongooseObjectId(memberId),
+            likeGroup: LikeGroup.FLIGHT,
+        });
+
+        const flights = (await this.flightModel
+            .find({ _id: { $in: ids }, flightStatus: { $ne: FlightStatus.DELETE } })
+            .lean()
+            .exec()) as unknown as Flight[];
+
+        const order = ids.map((id) => String(id));
+        return flights.sort((a, b) => order.indexOf(String(a._id)) - order.indexOf(String(b._id)));
     }
 
     /** SSR */

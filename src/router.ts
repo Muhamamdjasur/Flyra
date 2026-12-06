@@ -31,6 +31,16 @@ router.get("/member/top-users", memberController.getTopUsers);
 router.get("/flight/all", flightController.getFlights);
 router.get("/flight/cities", flightController.getCities);
 router.get(
+    "/flight/liked",
+    memberController.verifyAuth,
+    flightController.getLikedFlights
+);
+router.post(
+    "/flight/like/:id",
+    memberController.verifyAuth,
+    flightController.likeFlight
+);
+router.get(
     "/flight/:id",
     memberController.retrieveAuth,
     flightController.getFlight

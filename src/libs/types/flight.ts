@@ -18,6 +18,7 @@ export interface Flight {
     flightDesc?: string;
     flightImages: string[];
     flightViews: number;
+    flightLikes: number;
     createdAt: Date;
     updatedAt: Date;
 }
