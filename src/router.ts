@@ -62,5 +62,15 @@ router.post(
     memberController.verifyAuth,
     bookingController.updateBooking
 );
+router.post(
+    "/booking/pay",
+    memberController.verifyAuth,
+    bookingController.payBooking
+);
+router.get(
+    "/booking/:id",
+    memberController.verifyAuth,
+    bookingController.getBooking
+);
 
 export default router;

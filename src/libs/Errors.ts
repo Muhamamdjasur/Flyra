@@ -41,6 +41,8 @@ export enum Message {
     NO_ADULT = "At least one passenger on each flight must be 18 years old or older!",
     PASSPORT_BOOKED = "This passport is already booked on this flight!",
     PAYMENT_TIME_OVER = "Payment time is over, the booking was cancelled!",
+    PAYMENT_METHOD = "Please choose a payment method!",
+    ALREADY_PAID = "This booking is already paid or cancelled!",
 }
 
 class Errors extends Error {

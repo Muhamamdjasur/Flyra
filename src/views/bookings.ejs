@@ -6,7 +6,7 @@
     <p class="hint">Unpaid bookings are cancelled automatically after the payment time. Times are Korea time.</p>
     <table class="table table-hover">
       <thead>
-        <tr><th>Code</th><th>Member</th><th>Flights</th><th>Passengers</th><th>Total</th><th>Status</th><th>Created</th></tr>
+        <tr><th>Code</th><th>Member</th><th>Flights</th><th>Passengers</th><th>Total</th><th>Payment</th><th>Status</th><th>Created</th></tr>
       </thead>
       <tbody>
         <% bookings.forEach(function (booking) { %>
@@ -34,12 +34,16 @@
             <% }) }) %>
           </td>
           <td>$<%= booking.bookingTotal %></td>
+          <td>
+            <%= booking.paymentMethod || "-" %>
+            <% if (booking.refundAmount) { %><br /><small>refund $<%= booking.refundAmount %></small><% } %>
+          </td>
           <td><span class="status status-<%= booking.bookingStatus %>"><%= booking.bookingStatus %></span></td>
           <td><%= new Date(booking.createdAt).toLocaleString("sv-SE", { timeZone: timeZone }).slice(0, 16) %></td>
         </tr>
         <% }) %>
         <% if (!bookings.length) { %>
-        <tr><td colspan="7" class="no-data">No bookings yet!</td></tr>
+        <tr><td colspan="8" class="no-data">No bookings yet!</td></tr>
         <% } %>
       </tbody>
     </table>

@@ -34,6 +34,8 @@ Har bir commitdagi o'zgarishni ko'rish: `git log --oneline`, keyin `git show <ko
 | PNR | `makeBookingCode`: takrorlansa (`11000` xato) qayta urinadi |
 | To'lov muddati | `cancelExpiredBookings`: har daqiqada to'lanmagan bronni bekor qiladi |
 | Like | `Like.service.ts`: View naqshi kabi, bitta user bitta reysga bitta like (unique index) |
+| To'lov | `payBooking`: faqat PAUSE bron, muddat o'tmagan; karta raqami serverga kelmaydi |
+| Pul qaytarish | `countRefund`: 24 soatdan ko'p qolsa to'liq, kam qolsa 50%, servis to'lovi qaytmaydi |
 | E-ticket | `issueTicketNumbers`: to'lovdan keyin `FL7K2Q-01` |
 
 ## O'zingni tekshir

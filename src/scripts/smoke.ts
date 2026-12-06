@@ -86,19 +86,30 @@ async function smoke() {
     const update = (bookingStatus: string) =>
         api.post("/booking/update", { bookingId: created.data._id, bookingStatus }, auth);
     assert.strictEqual((await update("FINISH")).status, 400);
-    assert.strictEqual((await update("PROCESS")).status, 200);
+    assert.strictEqual((await update("PROCESS")).status, 400); // only by /booking/pay
+    const pay = (paymentMethod: string) =>
+        api.post("/booking/pay", { bookingId: created.data._id, paymentMethod }, auth);
+    assert.strictEqual((await pay("BITCOIN")).status, 400);
+    const paid = await pay("UZCARD");
+    assert.strictEqual(paid.status, 200, `pay: ${JSON.stringify(paid.data)}`);
+    assert.strictEqual(paid.data.paymentMethod, "UZCARD");
+    assert.strictEqual((await pay("UZCARD")).status, 400);
+    assert.strictEqual((await api.get(`/booking/${created.data._id}`, auth)).data.bookingStatus, "PROCESS");
     assert.strictEqual((await api.get("/member/detail", auth)).data.memberPoints, 1);
     const mine = await api.get("/booking/all?page=1&limit=5&bookingStatus=PROCESS", auth);
     assert.strictEqual(mine.data[0].tickets.length, 1);
     assert.strictEqual(mine.data[0].flightData[0]._id, flight._id);
     const numbers = mine.data[0].tickets[0].passengers.map((ele: any) => ele.ticketNumber);
     assert.deepStrictEqual(numbers, [`${created.data.bookingCode}-01`, `${created.data.bookingCode}-02`]);
-    console.log("OK payment, e-tickets, point, my bookings");
+    console.log("OK payment (Uzcard), e-tickets, point, my bookings");
 
-    assert.strictEqual((await update("DELETE")).status, 200);
+    const cancelled = await update("DELETE");
+    assert.strictEqual(cancelled.status, 200);
+    // the flight is days away: all ticket money back, the service fee is not
+    assert.strictEqual(cancelled.data.refundAmount, created.data.bookingTotal - created.data.bookingFee);
     assert.strictEqual((await api.get(`/flight/${flight._id}`)).data.flightLeftSeats, flight.flightLeftSeats);
     assert.strictEqual((await api.get("/member/detail", auth)).data.memberPoints, 0);
-    console.log("OK cancel, seats and point returned");
+    console.log("OK cancel, refund, seats and point returned");
 
     console.log("\nALL CHECKS PASSED");
 }

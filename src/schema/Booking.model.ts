@@ -1,5 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 import { BookingStatus } from "../libs/enums/booking.enum";
+import { PaymentMethod } from "../libs/enums/payment.enum";
 
 const bookingSchema = new Schema(
     {
@@ -34,6 +35,23 @@ const bookingSchema = new Schema(
 
         paymentDeadline: {
             type: Date, // unpaid booking is cancelled after this time
+        },
+
+        paymentMethod: {
+            type: String,
+            enum: PaymentMethod,
+        },
+
+        paidAt: {
+            type: Date,
+        },
+
+        refundAmount: {
+            type: Number, // money back after a cancel
+        },
+
+        cancelledAt: {
+            type: Date,
         },
 
         memberId: {

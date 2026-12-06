@@ -38,7 +38,9 @@ Query: `page`, `limit`, `order` (createdAt, flightViews, flightLikes, flightPric
 |---|---|---|---|
 | POST | /booking/create | yes | see below |
 | GET | /booking/all | yes | page, limit, bookingStatus |
-| POST | /booking/update | yes | bookingId, bookingStatus |
+| GET | /booking/:id | yes | one booking with tickets and flights |
+| POST | /booking/pay | yes | bookingId, paymentMethod |
+| POST | /booking/update | yes | bookingId, bookingStatus (DELETE or FINISH) |
 
 Create body:
 
@@ -73,7 +75,13 @@ Rules:
 - at least one passenger on each flight is 18 or older
 - one passport only once on a flight (also in other active bookings)
 
-Status flow: PAUSE (not paid) -> PROCESS (paid) -> FINISH (after departure).
+Payment (demo, no money is taken): `paymentMethod` is TOSS, KAKAOPAY, UZCARD, HUMO, VISA or MASTERCARD.
+Card numbers are checked only in the frontend and are never sent to the backend.
+
+Refund when a paid booking is cancelled: more than 24 hours before the first flight =>
+all ticket money, less => half. The service fee is not returned (`refundAmount`).
+
+Status flow: PAUSE (not paid) -> PROCESS (paid, only `/booking/pay`) -> FINISH (after departure).
 PAUSE or PROCESS -> DELETE (cancel). A paid booking can be cancelled only before departure.
 An unpaid booking is cancelled automatically after 30 minutes (`paymentDeadline`), seats come back.
 After payment every passenger gets a ticket number: `FL7K2Q-01`.

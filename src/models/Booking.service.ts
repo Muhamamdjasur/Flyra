@@ -5,11 +5,15 @@ import {
     BookingInput,
     BookingInquiry,
     BookingUpdateInput,
+    PaymentInput,
     TicketInput,
 } from "../libs/types/booking";
+import { PaymentMethod } from "../libs/enums/payment.enum";
 import { Passenger } from "../libs/types/passenger";
 import {
     FREE_FEE_AMOUNT,
+    FULL_REFUND_HOURS,
+    LATE_REFUND_RATE,
     MAX_TICKETS,
     PAYMENT_MINUTES,
     SERVICE_FEE,
@@ -32,9 +36,9 @@ interface Seat {
     passengers: Passenger[];
 }
 
-/** which status can be changed to which **/
+/** which status can be changed to which (PAUSE -> PROCESS only by payBooking) **/
 const NEXT_STATUS: Record<BookingStatus, BookingStatus[]> = {
-    [BookingStatus.PAUSE]: [BookingStatus.PROCESS, BookingStatus.DELETE],
+    [BookingStatus.PAUSE]: [BookingStatus.DELETE],
     [BookingStatus.PROCESS]: [BookingStatus.FINISH, BookingStatus.DELETE],
     [BookingStatus.FINISH]: [],
     [BookingStatus.DELETE]: [],
@@ -130,6 +134,80 @@ class BookingService {
             .exec()) as unknown as Booking[];
     }
 
+    public async getBooking(member: Member, id: string): Promise<Booking> {
+        if (!Types.ObjectId.isValid(id)) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+        await this.cancelExpiredBookings();
+
+        const result = (await this.bookingModel
+            .aggregate([
+                {
+                    $match: {
+                        _id: shapeIntoMongooseObjectId(id),
+                        memberId: shapeIntoMongooseObjectId(member._id),
+                    },
+                },
+                ...this.joinTicketsAndFlights(),
+            ])
+            .exec()) as unknown as Booking[];
+        if (!result.length) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+        return result[0];
+    }
+
+    /**
+     * demo payment: the card is checked on the client and never sent here,
+     * only the payment method is saved
+     */
+    public async payBooking(member: Member, input: PaymentInput): Promise<Booking> {
+        if (!Types.ObjectId.isValid(input?.bookingId))
+            throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+        if (!Object.values(PaymentMethod).includes(input.paymentMethod))
+            throw new Errors(HttpCode.BAD_REQUEST, Message.PAYMENT_METHOD);
+
+        await this.cancelExpiredBookings();
+        const memberId = shapeIntoMongooseObjectId(member._id),
+            bookingId = shapeIntoMongooseObjectId(input.bookingId);
+
+        const booking = (await this.bookingModel
+            .findOne({ _id: bookingId, memberId: memberId })
+            .lean()
+            .exec()) as unknown as Booking | null;
+        if (!booking) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
+
+        // cancelled by the payment deadline
+        const timeOver = booking.paymentDeadline && booking.paymentDeadline <= new Date();
+        if (booking.bookingStatus === BookingStatus.DELETE && timeOver)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.PAYMENT_TIME_OVER);
+        if (booking.bookingStatus !== BookingStatus.PAUSE)
+            throw new Errors(HttpCode.BAD_REQUEST, Message.ALREADY_PAID);
+
+        const tickets = (await this.ticketModel
+            .find({ bookingId: bookingId })
+            .lean()
+            .exec()) as unknown as Seat[];
+        await this.checkFlightTime(tickets, BookingStatus.PAUSE, BookingStatus.PROCESS);
+
+        // the status is in the filter: one booking is paid only once
+        const result = (await this.bookingModel
+            .findOneAndUpdate(
+                { _id: bookingId, memberId: memberId, bookingStatus: BookingStatus.PAUSE },
+                {
+                    bookingStatus: BookingStatus.PROCESS,
+                    paymentMethod: input.paymentMethod,
+                    paidAt: new Date(),
+                },
+                { new: true }
+            )
+            .exec()) as unknown as Booking | null;
+        if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.ALREADY_PAID);
+
+        await this.issueTicketNumbers(booking);
+        await this.memberService.addUserPoint(member, 1);
+
+        return this.getBooking(member, input.bookingId);
+    }
+
+    /** cancel (PAUSE or PROCESS -> DELETE) and finish (PROCESS -> FINISH) **/
     public async updateBooking(member: Member, input: BookingUpdateInput): Promise<Booking> {
         if (!Types.ObjectId.isValid(input?.bookingId))
             throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
@@ -146,10 +224,6 @@ class BookingService {
         if (!oldBooking) throw new Errors(HttpCode.NOT_FOUND, Message.NO_DATA_FOUND);
 
         const oldStatus = oldBooking.bookingStatus;
-        // the deadline passed and the booking was cancelled before this payment
-        const timeOver = oldBooking.paymentDeadline && oldBooking.paymentDeadline <= new Date();
-        if (oldStatus === BookingStatus.DELETE && nextStatus === BookingStatus.PROCESS && timeOver)
-            throw new Errors(HttpCode.BAD_REQUEST, Message.PAYMENT_TIME_OVER);
         if (!NEXT_STATUS[oldStatus].includes(nextStatus))
             throw new Errors(HttpCode.BAD_REQUEST, Message.WRONG_BOOKING_STATUS);
 
@@ -159,20 +233,22 @@ class BookingService {
             .exec()) as unknown as Seat[];
         await this.checkFlightTime(tickets, oldStatus, nextStatus);
 
+        const update: T = { bookingStatus: nextStatus };
+        if (nextStatus === BookingStatus.DELETE) {
+            update.cancelledAt = new Date();
+            update.refundAmount =
+                oldStatus === BookingStatus.PROCESS ? await this.countRefund(oldBooking, tickets) : 0;
+        }
+
         // the old status is in the filter, so two clicks can not change it twice
         const result = (await this.bookingModel
             .findOneAndUpdate(
                 { _id: bookingId, memberId: memberId, bookingStatus: oldStatus },
-                { bookingStatus: nextStatus },
+                update,
                 { new: true }
             )
             .exec()) as unknown as Booking | null;
         if (!result) throw new Errors(HttpCode.BAD_REQUEST, Message.UPDATE_FAILED);
-
-        if (nextStatus === BookingStatus.PROCESS) {
-            await this.issueTicketNumbers(oldBooking);
-            await this.memberService.addUserPoint(member, 1);
-        }
 
         if (nextStatus === BookingStatus.DELETE) {
             await this.releaseSeats(tickets);
@@ -202,7 +278,7 @@ class BookingService {
             const result = await this.bookingModel
                 .findOneAndUpdate(
                     { _id: booking._id, bookingStatus: BookingStatus.PAUSE },
-                    { bookingStatus: BookingStatus.DELETE }
+                    { bookingStatus: BookingStatus.DELETE, cancelledAt: new Date(), refundAmount: 0 }
                 )
                 .exec();
             if (!result) continue;
@@ -386,6 +462,25 @@ class BookingService {
                     .exec()
             )
         );
+    }
+
+    /**
+     * refund of a paid booking: the service fee is not returned
+     * more than 24 hours before the first flight => all ticket money, else half
+     */
+    private async countRefund(booking: Booking, tickets: Seat[]): Promise<number> {
+        const first = await this.flightModel
+            .findOne({ _id: { $in: tickets.map((ticket) => ticket.flightId) } })
+            .sort({ departureAt: 1 })
+            .lean()
+            .exec();
+        const ticketMoney = booking.bookingTotal - booking.bookingFee;
+        if (!first) return ticketMoney;
+
+        const hoursLeft = ((first.departureAt as Date).getTime() - Date.now()) / (60 * 60 * 1000);
+        return hoursLeft > FULL_REFUND_HOURS
+            ? ticketMoney
+            : Math.round(ticketMoney * LATE_REFUND_RATE * 100) / 100;
     }
 
     /** e-ticket for every passenger after the payment: FL7K2Q-01, FL7K2Q-02 ... **/

@@ -5,7 +5,7 @@ import { T } from "../libs/types/common";
 import { ExtendedRequest } from "../libs/types/member";
 import BookingService from "../models/Booking.service";
 import { BookingStatus } from "../libs/enums/booking.enum";
-import { BookingInput, BookingInquiry, BookingUpdateInput } from "../libs/types/booking";
+import { BookingInput, BookingInquiry, BookingUpdateInput, PaymentInput } from "../libs/types/booking";
 
 const bookingService = new BookingService();
 
@@ -54,6 +54,33 @@ bookingController.updateBooking = async (req: ExtendedRequest, res: Response) =>
         res.status(HttpCode.OK).json(result);
     } catch (err) {
         console.log("Error, updateBooking:", err);
+        if (err instanceof Errors) res.status(err.code).json(err);
+        else res.status(Errors.standard.code).json(Errors.standard);
+    }
+};
+
+bookingController.getBooking = async (req: ExtendedRequest, res: Response) => {
+    try {
+        console.log("getBooking");
+        const result = await bookingService.getBooking(req.member, String(req.params.id));
+
+        res.status(HttpCode.OK).json(result);
+    } catch (err) {
+        console.log("Error, getBooking:", err);
+        if (err instanceof Errors) res.status(err.code).json(err);
+        else res.status(Errors.standard.code).json(Errors.standard);
+    }
+};
+
+bookingController.payBooking = async (req: ExtendedRequest, res: Response) => {
+    try {
+        console.log("payBooking");
+        const input: PaymentInput = req.body;
+        const result = await bookingService.payBooking(req.member, input);
+
+        res.status(HttpCode.OK).json(result);
+    } catch (err) {
+        console.log("Error, payBooking:", err);
         if (err instanceof Errors) res.status(err.code).json(err);
         else res.status(Errors.standard.code).json(Errors.standard);
     }

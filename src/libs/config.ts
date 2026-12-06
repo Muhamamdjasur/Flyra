@@ -16,6 +16,10 @@ export const PAYMENT_MINUTES = 30; // an unpaid booking is cancelled after this 
 export const ADULT_AGE = 18; // each flight needs one adult passenger
 export const PASSPORT_EXTRA_MONTHS = 6; // international flights: passport valid 6 months after the flight
 
+/** REFUND RULES (a paid booking is cancelled) **/
+export const FULL_REFUND_HOURS = 24; // more than 24 hours before departure: all ticket money back
+export const LATE_REFUND_RATE = 0.5; // less than 24 hours: half of the ticket money back
+
 export const shapeIntoMongooseObjectId = (target: any) => {
     return typeof target === 'string' ? new mongoose.Types.ObjectId(target) : target;
 };

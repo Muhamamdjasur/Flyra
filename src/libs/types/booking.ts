@@ -3,6 +3,7 @@ import { BookingStatus } from "../enums/booking.enum";
 import { Flight } from "./flight";
 import { Passenger, PassengerInput } from "./passenger";
 import { Member } from "./member";
+import { PaymentMethod } from "../enums/payment.enum";
 
 export interface Ticket {
     _id: Types.ObjectId;
@@ -24,6 +25,10 @@ export interface Booking {
     contactEmail: string;
     contactPhone: string;
     paymentDeadline: Date;
+    paymentMethod?: PaymentMethod;
+    paidAt?: Date;
+    refundAmount?: number;
+    cancelledAt?: Date;
     memberId: Types.ObjectId;
     createdAt: Date;
     updatedAt: Date;
@@ -50,6 +55,12 @@ export interface BookingInquiry {
     page: number;
     limit: number;
     bookingStatus?: BookingStatus;
+}
+
+export interface PaymentInput {
+    bookingId: string;
+    paymentMethod: PaymentMethod;
+    // card numbers are never sent to the backend (demo payment)
 }
 
 export interface BookingUpdateInput {
