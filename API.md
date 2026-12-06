@@ -34,14 +34,51 @@ Query: `page`, `limit`, `order` (createdAt, flightViews, flightPrice, departureA
 
 | Method | URL | Auth | Body / query |
 |---|---|---|---|
-| POST | /booking/create | yes | `[{ flightId, itemQuantity }]` (max 9 per flight) |
+| POST | /booking/create | yes | see below |
 | GET | /booking/all | yes | page, limit, bookingStatus |
 | POST | /booking/update | yes | bookingId, bookingStatus |
 
+Create body:
+
+```json
+{
+  "contactEmail": "me@mail.com",
+  "contactPhone": "+82 10 1234 5678",
+  "items": [
+    {
+      "flightId": "...",
+      "itemQuantity": 1,
+      "passengers": [
+        {
+          "firstName": "JASUR",
+          "lastName": "MUHAMMADJONOV",
+          "gender": "MALE",
+          "birthDate": "1999-05-01",
+          "nationality": "Uzbekistan",
+          "passportNumber": "AA1234567",
+          "passportExpiry": "2030-01-01"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Rules:
+- one passenger for every ticket, max 9 tickets per flight
+- names in Latin letters, passport 6-9 letters or digits
+- passport valid on the flight day; international flights: 6 more months
+- at least one passenger on each flight is 18 or older
+- one passport only once on a flight (also in other active bookings)
+
 Status flow: PAUSE (not paid) -> PROCESS (paid) -> FINISH (after departure).
 PAUSE or PROCESS -> DELETE (cancel). A paid booking can be cancelled only before departure.
+An unpaid booking is cancelled automatically after 30 minutes (`paymentDeadline`), seats come back.
+After payment every passenger gets a ticket number: `FL7K2Q-01`.
 
-`/booking/all` returns each booking with `tickets` and `flightData`.
+`/booking/all` returns each booking with `bookingCode`, `paymentDeadline`, `tickets` (with `passengers`) and `flightData`.
+
+Admin: `/admin/booking/all` shows the last 100 bookings with passengers.
 
 ## Burak -> Flyra
 

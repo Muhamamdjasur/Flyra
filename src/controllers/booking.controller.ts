@@ -1,10 +1,11 @@
-import { Response } from "express";
+import { Request, Response } from "express";
+import { TIME_ZONE } from "../libs/config";
 import Errors, { HttpCode } from "../libs/Errors";
 import { T } from "../libs/types/common";
 import { ExtendedRequest } from "../libs/types/member";
 import BookingService from "../models/Booking.service";
 import { BookingStatus } from "../libs/enums/booking.enum";
-import { BookingInquiry, BookingUpdateInput } from "../libs/types/booking";
+import { BookingInput, BookingInquiry, BookingUpdateInput } from "../libs/types/booking";
 
 const bookingService = new BookingService();
 
@@ -13,7 +14,8 @@ const bookingController: T = {};
 bookingController.createBooking = async (req: ExtendedRequest, res: Response) => {
     try {
         console.log("createBooking");
-        const result = await bookingService.createBooking(req.member, req.body);
+        const input: BookingInput = req.body;
+        const result = await bookingService.createBooking(req.member, input);
 
         res.status(HttpCode.CREATED).json(result);
     } catch (err) {
@@ -54,6 +56,20 @@ bookingController.updateBooking = async (req: ExtendedRequest, res: Response) =>
         console.log("Error, updateBooking:", err);
         if (err instanceof Errors) res.status(err.code).json(err);
         else res.status(Errors.standard.code).json(Errors.standard);
+    }
+};
+
+/** SSR */
+
+bookingController.getAllBookings = async (req: Request, res: Response) => {
+    try {
+        console.log("getAllBookings");
+        const bookings = await bookingService.getAllBookings();
+
+        res.render("bookings", { bookings: bookings, timeZone: TIME_ZONE });
+    } catch (err) {
+        console.log("Error, getAllBookings:", err);
+        res.redirect("/admin");
     }
 };
 

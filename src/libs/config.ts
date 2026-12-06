@@ -11,6 +11,11 @@ export const SERVICE_FEE = 5;
 export const FREE_FEE_AMOUNT = 100;
 export const MAX_TICKETS = 9;
 
+/** BOOKING RULES **/
+export const PAYMENT_MINUTES = 30; // an unpaid booking is cancelled after this time
+export const ADULT_AGE = 18; // each flight needs one adult passenger
+export const PASSPORT_EXTRA_MONTHS = 6; // international flights: passport valid 6 months after the flight
+
 export const shapeIntoMongooseObjectId = (target: any) => {
     return typeof target === 'string' ? new mongoose.Types.ObjectId(target) : target;
 };

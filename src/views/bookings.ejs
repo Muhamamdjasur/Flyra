@@ -1,0 +1,49 @@
+<%- include('includes/header') %>
+
+<main class="page">
+  <div class="card-box table-responsive">
+    <h3>Bookings</h3>
+    <p class="hint">Unpaid bookings are cancelled automatically after the payment time. Times are Korea time.</p>
+    <table class="table table-hover">
+      <thead>
+        <tr><th>Code</th><th>Member</th><th>Flights</th><th>Passengers</th><th>Total</th><th>Status</th><th>Created</th></tr>
+      </thead>
+      <tbody>
+        <% bookings.forEach(function (booking) { %>
+        <tr>
+          <td><b><%= booking.bookingCode || "-" %></b></td>
+          <td>
+            <%= booking.memberData ? booking.memberData.memberNick : "-" %><br />
+            <small><%= booking.contactEmail || "" %> <%= booking.contactPhone || "" %></small>
+          </td>
+          <td>
+            <% booking.tickets.forEach(function (ticket) {
+                 var flight = booking.flightData.find(function (ele) { return String(ele._id) === String(ticket.flightId); }); %>
+              <div>
+                <%= flight ? flight.flightNumber + " " + flight.flightFrom + " → " + flight.flightTo : "-" %>
+                <small>x<%= ticket.itemQuantity %></small>
+              </div>
+            <% }) %>
+          </td>
+          <td>
+            <% booking.tickets.forEach(function (ticket) { (ticket.passengers || []).forEach(function (passenger) { %>
+              <div>
+                <%= passenger.lastName %> <%= passenger.firstName %>
+                <small><%= passenger.passportNumber %><%= passenger.ticketNumber ? " · " + passenger.ticketNumber : "" %></small>
+              </div>
+            <% }) }) %>
+          </td>
+          <td>$<%= booking.bookingTotal %></td>
+          <td><span class="status status-<%= booking.bookingStatus %>"><%= booking.bookingStatus %></span></td>
+          <td><%= new Date(booking.createdAt).toLocaleString("sv-SE", { timeZone: timeZone }).slice(0, 16) %></td>
+        </tr>
+        <% }) %>
+        <% if (!bookings.length) { %>
+        <tr><td colspan="7" class="no-data">No bookings yet!</td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</main>
+
+<%- include('includes/footer') %>

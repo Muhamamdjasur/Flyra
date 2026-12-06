@@ -28,6 +28,19 @@ export enum Message {
     SAME_CITY = "Departure and arrival cities must be different!",
     NO_SEATS = "Not enough seats or the flight is not available!",
     WRONG_BOOKING_STATUS = "This booking status change is not allowed!",
+
+    CONTACT = "Please write a correct contact email and phone!",
+    PASSENGER_COUNT = "Passenger details are needed for every ticket!",
+    PASSENGER_NAME = "Write passenger names in Latin letters, like in the passport!",
+    PASSENGER_GENDER = "Please choose passenger gender!",
+    PASSENGER_NATIONALITY = "Please write passenger nationality!",
+    PASSENGER_BIRTH = "Passenger birth date is wrong!",
+    PASSPORT_NUMBER = "Passport number must be 6-9 Latin letters or digits!",
+    PASSPORT_EXPIRED = "Passport must be valid on the flight date (and 6 more months for international flights)!",
+    SAME_PASSPORT = "One passport can be used only once on a flight!",
+    NO_ADULT = "At least one passenger on each flight must be 18 years old or older!",
+    PASSPORT_BOOKED = "This passport is already booked on this flight!",
+    PAYMENT_TIME_OVER = "Payment time is over, the booking was cancelled!",
 }
 
 class Errors extends Error {

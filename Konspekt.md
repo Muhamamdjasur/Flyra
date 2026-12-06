@@ -30,9 +30,15 @@ Har bir commitdagi o'zgarishni ko'rish: `git log --oneline`, keyin `git show <ko
 | Status tartibi | `NEXT_STATUS`: bekor qilingan buyurtma qayta to'lanmaydi |
 | Ruxsat etilgan maydonlar | User o'zini admin qila olmaydi, ball qo'sha olmaydi |
 | Vaqt | Reys vaqtlari Koreya vaqtida (`+09:00`) kiritiladi |
+| Yo'lovchilar | `libs/utils/passenger.ts`: pasport, yosh, muddat qoidalari bitta joyda |
+| PNR | `makeBookingCode`: takrorlansa (`11000` xato) qayta urinadi |
+| To'lov muddati | `cancelExpiredBookings`: har daqiqada to'lanmagan bronni bekor qiladi |
+| E-ticket | `issueTicketNumbers`: to'lovdan keyin `FL7K2Q-01` |
 
 ## O'zingni tekshir
 
 1. So'rov routerdan bazagacha qanday yo'l bosadi?
 2. Nega `memberType` clientdan olinmaydi?
 3. Booking yaratishda o'rin yetmasa, oldin band qilingan o'rinlar nima bo'ladi?
+4. Nega yo'lovchilar o'rin band qilishdan OLDIN tekshiriladi?
+5. Xalqaro reysda pasport muddati nega 6 oy ko'proq bo'lishi kerak?

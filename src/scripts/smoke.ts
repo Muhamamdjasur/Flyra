@@ -41,11 +41,38 @@ async function smoke() {
     assert.strictEqual(viewed.data.flightViews, flight.flightViews + 1);
     console.log("OK cities and view count");
 
-    const created = await api.post("/booking/create", [{ flightId: flight._id, itemQuantity: 2, itemPrice: 0 }], auth);
-    assert.strictEqual(created.status, 201);
+    const passenger = (firstName: string, passportNumber: string) => ({
+        firstName,
+        lastName: "Tester",
+        gender: "MALE",
+        birthDate: "1995-01-15",
+        nationality: "Uzbekistan",
+        passportNumber: `${passportNumber}${String(stamp).slice(-5)}`,
+        passportExpiry: "2035-01-01",
+    });
+    const booking = (passengers: any[], quantity = passengers.length) => ({
+        contactEmail: "test@flyra.dev",
+        contactPhone: "+82 10 1234 5678",
+        items: [{ flightId: flight._id, itemQuantity: quantity, itemPrice: 0, passengers }],
+    });
+
+    const noPassenger = await api.post("/booking/create", booking([passenger("Ali", "AA")], 2), auth);
+    assert.strictEqual(noPassenger.status, 400);
+    const badPassport = await api.post("/booking/create", booking([{ ...passenger("Ali", "AA"), passportExpiry: "2020-01-01" }]), auth);
+    assert.strictEqual(badPassport.status, 400);
+    console.log("OK wrong passenger details are rejected");
+
+    const created = await api.post("/booking/create", booking([passenger("Ali", "AA"), passenger("Vali", "AB")]), auth);
+    assert.strictEqual(created.status, 201, `create: ${JSON.stringify(created.data)}`);
+    assert.match(created.data.bookingCode, /^FL[A-Z2-9]{4}$/);
+    assert.ok(new Date(created.data.paymentDeadline) > new Date());
     assert.strictEqual(created.data.bookingTotal - created.data.bookingFee, flight.flightPrice * 2);
     assert.strictEqual((await api.get(`/flight/${flight._id}`)).data.flightLeftSeats, flight.flightLeftSeats - 2);
-    console.log("OK booking, price from database, seats decreased");
+    console.log("OK booking, PNR, price from database, seats decreased");
+
+    const twice = await api.post("/booking/create", booking([passenger("Ali", "AA")]), auth);
+    assert.strictEqual(twice.status, 400);
+    console.log("OK one passport can not be booked twice on a flight");
 
     const update = (bookingStatus: string) =>
         api.post("/booking/update", { bookingId: created.data._id, bookingStatus }, auth);
@@ -55,7 +82,9 @@ async function smoke() {
     const mine = await api.get("/booking/all?page=1&limit=5&bookingStatus=PROCESS", auth);
     assert.strictEqual(mine.data[0].tickets.length, 1);
     assert.strictEqual(mine.data[0].flightData[0]._id, flight._id);
-    console.log("OK payment, point, my bookings");
+    const numbers = mine.data[0].tickets[0].passengers.map((ele: any) => ele.ticketNumber);
+    assert.deepStrictEqual(numbers, [`${created.data.bookingCode}-01`, `${created.data.bookingCode}-02`]);
+    console.log("OK payment, e-tickets, point, my bookings");
 
     assert.strictEqual((await update("DELETE")).status, 200);
     assert.strictEqual((await api.get(`/flight/${flight._id}`)).data.flightLeftSeats, flight.flightLeftSeats);

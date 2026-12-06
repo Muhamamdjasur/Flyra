@@ -116,3 +116,32 @@ body {
 .form-actions {
   margin-top: 18px;
 }
+
+.hint {
+  color: #7b8aa0;
+}
+
+.status {
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #7b8aa0;
+}
+
+.status-PAUSE {
+  background: #f59f00;
+}
+
+.status-PROCESS {
+  background: #1c7ed6;
+}
+
+.status-FINISH {
+  background: #2b8a3e;
+}
+
+.status-DELETE {
+  background: #c92a2a;
+}

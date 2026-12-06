@@ -2,6 +2,7 @@ import express from "express";
 const routerAdmin = express.Router();
 import agencyController from "./controllers/agency.controller";
 import flightController from "./controllers/flight.controller";
+import bookingController from "./controllers/booking.controller";
 import makeUploader from "./libs/utils/uploader";
 
 /** Agency */
@@ -35,6 +36,13 @@ routerAdmin.post(
     "/flight/:id",
     agencyController.verifyAgency,
     flightController.updateChosenFlight
+);
+
+/** Booking */
+routerAdmin.get(
+    "/booking/all",
+    agencyController.verifyAgency,
+    bookingController.getAllBookings
 );
 
 /** User */

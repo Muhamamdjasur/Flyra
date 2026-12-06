@@ -1,11 +1,14 @@
 import { Types } from "mongoose";
 import { BookingStatus } from "../enums/booking.enum";
 import { Flight } from "./flight";
+import { Passenger, PassengerInput } from "./passenger";
+import { Member } from "./member";
 
 export interface Ticket {
     _id: Types.ObjectId;
     itemQuantity: number;
     itemPrice: number;
+    passengers: Passenger[];
     bookingId: Types.ObjectId;
     flightId: Types.ObjectId;
     createdAt: Date;
@@ -14,21 +17,33 @@ export interface Ticket {
 
 export interface Booking {
     _id: Types.ObjectId;
+    bookingCode: string;
     bookingTotal: number;
     bookingFee: number;
     bookingStatus: BookingStatus;
+    contactEmail: string;
+    contactPhone: string;
+    paymentDeadline: Date;
     memberId: Types.ObjectId;
     createdAt: Date;
     updatedAt: Date;
     /** FROM AGGREGATIONS **/
     tickets?: Ticket[];
     flightData?: Flight[];
+    memberData?: Member;
 }
 
 /** price is not accepted from the client, it is read from the database **/
 export interface TicketInput {
     itemQuantity: number;
     flightId: string;
+    passengers: PassengerInput[];
+}
+
+export interface BookingInput {
+    contactEmail: string;
+    contactPhone: string;
+    items: TicketInput[];
 }
 
 export interface BookingInquiry {
